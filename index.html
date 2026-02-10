@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Pelanggaran SMASAMETA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .smasameta-gradient {
+            background: linear-gradient(135deg, #1e3a8a 0%, #dc2626 100%);
+        }
+
+        .btn-primary {
+            background-color: #1e3a8a;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #162d6d;
+            transform: translateY(-1px);
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .violation-pill {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .violation-pill:hover {
+            background-color: #f1f5f9;
+            border-color: #1e3a8a;
+        }
+
+        .violation-pill.active {
+            background-color: #1e3a8a;
+            color: white;
+            border-color: #1e3a8a;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header Navigation -->
+    <nav class="bg-white border-b border-gray-200 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="smasameta-gradient p-2 rounded-lg text-white font-bold text-xl">
+                    SMASAMETA
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-800 leading-none">E-Pelanggaran</h1>
+                    <p class="text-xs text-slate-500 font-medium">Sistem Kedisiplinan Siswa</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <p id="clock" class="text-sm font-bold text-slate-700"></p>
+                <p id="date" class="text-xs text-slate-500"></p>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Input Form -->
+        <div class="lg:col-span-5 space-y-6">
+            <section class="bg-white p-6 rounded-2xl border border-gray-200 card-shadow">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                    <i class="fas fa-edit mr-2 text-blue-800"></i> Input Pelanggaran
+                </h2>
+                
+                <form id="violationForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Siswa</label>
+                        <input type="text" id="studentName" placeholder="Masukkan nama lengkap" class="w-full p-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-800 focus:border-transparent outline-none" required>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Kelas</label>
+                            <select id="studentClass" class="w-full p-2.5 rounded-lg border border-gray-300 outline-none focus:ring-2 focus:ring-blue-800">
+                                <option>X-1</option><option>X-2</option><option>X-3</option>
+                                <option>XI-1</option><option>XI-2</option><option>XI-3</option>
+                                <option>XII-1</option><option>XII-2</option><option>XII-3</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal Pelanggaran</label>
+                            <input type="date" id="violationDate" class="w-full p-2 rounded-lg border border-gray-300 outline-none focus:ring-2 focus:ring-blue-800" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori Pelanggaran</label>
+                        <select id="categorySelect" onchange="filterViolations()" class="w-full p-2.5 rounded-lg border border-gray-300 outline-none focus:ring-2 focus:ring-blue-800">
+                            <option value="A">A. Tata Busana</option>
+                            <option value="B">B. Kehadiran</option>
+                            <option value="C">C. Belajar</option>
+                            <option value="D">D. Teknologi</option>
+                            <option value="E">E. Perilaku</option>
+                            <option value="F">F. Pelanggaran Berat</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih Jenis Pelanggaran</label>
+                        <div id="violationList" class="max-h-60 overflow-y-auto space-y-2 p-1">
+                            <!-- Dynamic items injected here -->
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full btn-primary text-white font-bold py-3 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-save mr-2"></i> Simpan Laporan
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Right Column: Dashboard & Logs -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Mini Stats -->
+            <div class="grid grid-cols-3 gap-4">
+                <div class="bg-white p-4 rounded-xl border-l-4 border-blue-800 shadow-sm">
+                    <p class="text-xs font-bold text-slate-500 uppercase">Total Input</p>
+                    <h3 id="statTotal" class="text-2xl font-bold text-slate-800">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl border-l-4 border-yellow-500 shadow-sm">
+                    <p class="text-xs font-bold text-slate-500 uppercase">Hari Ini</p>
+                    <h3 id="statToday" class="text-2xl font-bold text-slate-800">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl border-l-4 border-red-600 shadow-sm">
+                    <p class="text-xs font-bold text-slate-500 uppercase">Poin Berat</p>
+                    <h3 id="statHeavy" class="text-2xl font-bold text-slate-800">0</h3>
+                </div>
+            </div>
+
+            <!-- History Log -->
+            <section class="bg-white p-6 rounded-2xl border border-gray-200 card-shadow flex-grow">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center">
+                        <i class="fas fa-history mr-2 text-red-600"></i> Riwayat Pelanggaran
+                    </h2>
+                    <button onclick="clearLogs()" class="text-xs text-red-600 font-semibold hover:underline">Hapus Semua</button>
+                </div>
+                
+                <div id="historyContainer" class="space-y-3 max-h-[500px] overflow-y-auto pr-2">
+                    <!-- Logs appear here -->
+                    <div id="emptyState" class="text-center py-10">
+                        <i class="fas fa-clipboard-check text-4xl text-slate-200 mb-3"></i>
+                        <p class="text-slate-400">Belum ada data pelanggaran hari ini.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-4 px-6 text-center text-xs mt-auto">
+        SMAN 1 Magetan - Digitalization Program &copy; 2024
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full text-sm font-medium shadow-2xl opacity-0 transition-opacity pointer-events-none z-[200]">
+        Laporan berhasil disimpan!
+    </div>
+
+    <script>
+        const violationData = {
+            'A': [
+                { text: 'Tidak memakai seragam sesuai jadwal', point: 5 },
+                { text: 'Seragam tidak rapi / dikeluarkan', point: 5 },
+                { text: 'Tidak memakai atribut lengkap (Dasi, Topi, Badge, Name Tag)', point: 5 },
+                { text: 'Sepatu tidak sesuai ketentuan', point: 5 },
+                { text: 'Rambut tidak sesuai aturan', point: 10 },
+                { text: 'Memakai aksesoris berlebihan', point: 5 }
+            ],
+            'B': [
+                { text: 'Datang terlambat', point: 10 },
+                { text: 'Tidak mengikuti upacara', point: 15 },
+                { text: 'Bolos pelajaran', point: 20 },
+                { text: 'Meninggalkan sekolah tanpa izin', point: 20 },
+                { text: 'Tidak masuk tanpa keterangan', point: 10 }
+            ],
+            'C': [
+                { text: 'Tidak mengerjakan tugas', point: 10 },
+                { text: 'Tidur di kelas', point: 5 },
+                { text: 'Tidak membawa buku/perlengkapan', point: 5 },
+                { text: 'Mencontek saat ulangan', point: 30 },
+                { text: 'Mengganggu proses pembelajaran', point: 10 }
+            ],
+            'D': [
+                { text: 'Menggunakan HP tanpa izin', point: 15 },
+                { text: 'Bermain game di jam sekolah', point: 15 },
+                { text: 'Mengakses medsos saat pelajaran', point: 15 },
+                { text: 'Mengambil foto/video tanpa izin', point: 20 }
+            ],
+            'E': [
+                { text: 'Tidak sopan kepada guru/karyawan', point: 25 },
+                { text: 'Berkata kasar', point: 15 },
+                { text: 'Membuat keributan', point: 15 },
+                { text: 'Tidak mematuhi perintah guru', point: 20 },
+                { text: 'Berkelahi', point: 50 }
+            ],
+            'F': [
+                { text: 'Merokok di lingkungan sekolah', point: 75 },
+                { text: 'Membawa rokok, vape, atau miras', point: 100 },
+                { text: 'Membawa senjata tajam', point: 100 },
+                { text: 'Bullying (Fisik/Verbal/Online)', point: 100 },
+                { text: 'Vandalisme (Rusak fasilitas)', point: 50 }
+            ]
+        };
+
+        let selectedViolation = null;
+        let logs = [];
+
+        // Set default date to today
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('violationDate').value = today;
+        }
+
+        function filterViolations() {
+            const cat = document.getElementById('categorySelect').value;
+            const list = document.getElementById('violationList');
+            list.innerHTML = '';
+            
+            violationData[cat].forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'violation-pill border border-gray-200 p-3 rounded-lg text-sm flex justify-between items-center';
+                div.innerHTML = `<span>${item.text}</span> <span class="font-bold text-red-600">${item.point} Pts</span>`;
+                div.onclick = () => selectItem(div, item);
+                list.appendChild(div);
+            });
+            selectedViolation = null;
+        }
+
+        function selectItem(el, data) {
+            document.querySelectorAll('.violation-pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            selectedViolation = data;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.opacity = '1';
+            setTimeout(() => t.style.opacity = '0', 3000);
+        }
+
+        document.getElementById('violationForm').onsubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('studentName').value;
+            const cls = document.getElementById('studentClass').value;
+            const dateVal = document.getElementById('violationDate').value;
+            const cat = document.getElementById('categorySelect').value;
+
+            if (!selectedViolation) {
+                alert("Silakan pilih jenis pelanggaran!");
+                return;
+            }
+
+            // Formatting date for display
+            const formattedDate = new Date(dateVal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+
+            const newLog = {
+                id: Date.now(),
+                name,
+                class: cls,
+                category: cat,
+                date: formattedDate,
+                rawDate: dateVal,
+                violation: selectedViolation.text,
+                point: selectedViolation.point,
+                time: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})
+            };
+
+            google.script.run.withSuccessHandler(() => {
+       	    logs.unshift(newLog);
+    	    updateUI();
+            e.target.reset();
+           filterViolations();
+           showToast("Laporan " + name + " berhasil disimpan!");
+}).submitViolation(newLog);
+
+        };
+
+        function updateUI() {
+            const container = document.getElementById('historyContainer');
+            const empty = document.getElementById('emptyState');
+            
+            if (logs.length === 0) {
+                empty.style.display = 'block';
+                container.querySelectorAll('.log-item').forEach(i => i.remove());
+            } else {
+                empty.style.display = 'none';
+                container.querySelectorAll('.log-item').forEach(i => i.remove());
+                
+                logs.forEach(log => {
+                    const div = document.createElement('div');
+                    div.className = 'log-item bg-slate-50 border border-slate-200 p-4 rounded-xl flex justify-between items-start';
+                    div.innerHTML = `
+                        <div class="flex-grow">
+                          const ss = SpreadsheetApp.openById("SPREADSHEET_ID_HERE");
+
+// ——————————————————————————————
+// 👥 AUTH (ADMIN ONLY)
+// ——————————————————————————————
+
+function isAdmin(email) {
+  const adminSheet = ss.getSheetByName("Admins");
+  const values = adminSheet.getRange(1,1,adminSheet.getLastRow()).getValues().flat();
+  return values.indexOf(email) !== -1;
+}
+
+// ——————————————————————————————
+// 📊 GET DASHBOARD SISWA
+// ——————————————————————————————
+
+function getStudentDashboard(studentId) {
+  const sheet = ss.getSheetByName("Students");
+  const data = sheet.getDataRange().getValues();
+  const header = data.shift();
+
+  const studentRow = data.find(r => String(r[0]) === String(studentId));
+  if (!studentRow) return null;
+
+  const [id, name, studentClass, balance, totalWeight] = studentRow;
+  return { id, name, class: studentClass, balance, totalWeight };
+}
+
+// ——————————————————————————————
+// 🗑️ GET KATALOG SAMPAH
+// ——————————————————————————————
+
+function getWasteCatalog() {
+  const sheet = ss.getSheetByName("WastePrices");
+  const values = sheet.getDataRange().getValues();
+  const header = values.shift();
+
+  return values.map(row => ({
+    id: row[0],
+    type: row[1],
+    price: row[2],
+    icon: row[3],
+    color: row[4]
+  }));
+}
+
+// ——————————————————————————————
+// 📜 GET SEMUA TRANSAKSI
+// ——————————————————————————————
+
+function getAllTransactions() {
+  const sheet = ss.getSheetByName("Transactions");
+  const values = sheet.getDataRange().getValues();
+  const header = values.shift();
+
+  return values.map(row => ({
+    id: row[0],
+    studentId: row[1],
+    typeId: row[2],
+    weight: row[3],
+    total: row[4],
+    date: row[5],
+    status: row[6]
+  }));
+}
+
+// ——————————————————————————————
+// 🚀 ADD TRANSAKSI (ADMIN ONLY)
+// ——————————————————————————————
+
+function addTransaction(request) {
+  const { adminEmail, studentId, typeId, weight } = request;
+
+  if (!isAdmin(adminEmail)) {
+    return { error: "Unauthorized" };
+  }
+
+  const wasteSheet = ss.getSheetByName("WastePrices");
+  const wasteData = wasteSheet.getDataRange().getValues();
+  const wasteHeader = wasteData.shift();
+  const waste = wasteData.find(w => String(w[0]) === String(typeId));
+  if (!waste) return { error: "Jenis sampah tidak ditemukan" };
+
+  const price = waste[2];
+  const total = price * parseFloat(weight);
+
+  // — Add transaksi
+  const txSheet = ss.getSheetByName("Transactions");
+  const newId = new Date().getTime();
+  const date = new Date().toISOString().split("T")[0];
+
+  txSheet.appendRow([ newId, studentId, typeId, weight, total, date, "Selesai" ]);
+
+  // — Update student balance
+  const studentSheet = ss.getSheetByName("Students");
+  const studentData = studentSheet.getDataRange().getValues();
+  const studentHeader = studentData.shift();
+  for (let i = 0; i < studentData.length; i++) {
+    if (String(studentData[i][0]) === String(studentId)) {
+      studentSheet.getRange(i+2, 4).setValue(studentData[i][3] + total);
+      studentSheet.getRange(i+2, 5).setValue(studentData[i][4] + parseFloat(weight));
+      break;
+    }
+  }
+
+  return { success: true };
+}
+
+// ——————————————————————————————
+// 📝 UPDATE HARGA SAMPAH (ADMIN ONLY)
+// ——————————————————————————————
+
+function updateWastePrice(request) {
+  const { adminEmail, typeId, newPrice } = request;
+
+  if (!isAdmin(adminEmail)) {
+    return { error: "Unauthorized" };
+  }
+
+  const sheet = ss.getSheetByName("WastePrices");
+  const data = sheet.getDataRange().getValues();
+  const header = data.shift();
+
+  for (let i = 0; i < data.length; i++) {
+    if (String(data[i][0]) === String(typeId)) {
+      sheet.getRange(i+2, 3).setValue(parseInt(newPrice));
+      return { success: true };
+    }
+  }
+
+  return { error: "Jenis sampah tidak ditemukan" };
+}
+
+// ——————————————————————————————
+// 📡 EXPORT UNTUK API
+// ——————————————————————————————
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const { action } = body;
+
+  switch(action) {
+
+    case "getStudentDashboard":
+      return ContentService.createTextOutput(JSON.stringify(getStudentDashboard(body.studentId)))
+        .setMimeType(ContentService.MimeType.JSON);
+
+    case "getWasteCatalog":
+      return ContentService.createTextOutput(JSON.stringify(getWasteCatalog()))
+        .setMimeType(ContentService.MimeType.JSON);
+
+    case "getAllTransactions":
+      return ContentService.createTextOutput(JSON.stringify(getAllTransactions()))
+        .setMimeType(ContentService.MimeType.JSON);
+
+    case "addTransaction":
+      return ContentService.createTextOutput(JSON.stringify(addTransaction(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+
+    case "updateWastePrice":
+      return ContentService.createTextOutput(JSON.stringify(updateWastePrice(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+
+    default:
+      return ContentService.createTextOutput(JSON.stringify({error:"Invalid action"}))
+        .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+ 
